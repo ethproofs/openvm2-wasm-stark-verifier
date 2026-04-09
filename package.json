@@ -1,0 +1,63 @@
+{
+  "name": "@ethproofs/openvm2-wasm-stark-verifier",
+  "version": "0.1.0",
+  "description": "WASM wrapper for OpenVM v2 STARK verifier - verify OpenVM v2 proofs in browsers and Node.js",
+  "type": "module",
+  "main": "pkg/openvm2_wasm_stark_verifier.js",
+  "module": "pkg/openvm2_wasm_stark_verifier.js",
+  "types": "pkg/openvm2_wasm_stark_verifier.d.ts",
+  "exports": {
+    ".": {
+      "types": "./pkg/openvm2_wasm_stark_verifier.d.ts",
+      "import": "./pkg/openvm2_wasm_stark_verifier.js",
+      "require": "./pkg/openvm2_wasm_stark_verifier.js"
+    },
+    "./pkg/*": "./pkg/*"
+  },
+  "files": [
+    "pkg/",
+    "README.md",
+    "test-browser.html",
+    "test-serve.mjs"
+  ],
+  "scripts": {
+    "build": "wasm-pack build --target bundler --out-dir pkg",
+    "build:node": "wasm-pack build --target nodejs --out-dir pkg-node",
+    "build:web": "wasm-pack build --target web --out-dir pkg-web",
+    "build:all": "npm run build && npm run build:node && npm run build:web",
+    "test": "npm run build && node test-serve.mjs",
+    "test:node": "npm run build:node && node test-node.mjs"
+  },
+  "keywords": [
+    "wasm",
+    "webassembly",
+    "stark",
+    "verifier",
+    "openvm",
+    "zero-knowledge",
+    "zk",
+    "proof",
+    "blockchain",
+    "cryptography",
+    "vm"
+  ],
+  "author": "Ethproofs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ethproofs/openvm2-wasm-stark-verifier"
+  },
+  "homepage": "https://github.com/ethproofs/openvm2-wasm-stark-verifier#readme",
+  "bugs": {
+    "url": "https://github.com/ethproofs/openvm2-wasm-stark-verifier/issues"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "wasm-pack": "^0.0.0"
+  }
+}

@@ -1,0 +1,42 @@
+[package]
+name = "openvm2-wasm-stark-verifier"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# OpenVM v2 verifier crates - same sources as openvm-eth/bin/reth-verify
+openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.0.0-rc.1", default-features = false }
+
+# Serialization (bitcode for VK deserialization)
+bitcode = { version = "0.6.5", default-features = false, features = ["serde"] }
+
+# Wasm bindings
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+
+# Randomness for WASM
+getrandom = { version = "0.2", features = ["js"] }
+getrandom_v3 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
+
+# Console logging for debugging
+console_error_panic_hook = "0.1"
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+  "console",
+]
+
+# Patches for WASM compatibility
+[patch.crates-io]
+libloading = { path = "patches/libloading" }
+
+# Optimize for size in release builds
+[profile.release]
+opt-level = "s"
+lto = true
