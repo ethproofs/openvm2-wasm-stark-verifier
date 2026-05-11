@@ -1,14 +1,28 @@
 // WASM bindings for the OpenVM v2 STARK verifier
-use openvm_verify_stark_host::{verify_vm_stark_proof, vk::VmStarkVerifyingKey};
+use openvm_circuit::system::memory::{merkle::public_values::UserPublicValuesProof, CHUNK};
+use openvm_stark_sdk::{
+    config::baby_bear_poseidon2::{BabyBearPoseidon2Config as SC, F},
+    openvm_stark_backend::proof::Proof,
+};
+use openvm_verify_stark_host::{
+    verify_vm_stark_proof_decoded, vk::VmStarkVerifyingKey, VmStarkProof,
+};
 use wasm_bindgen::prelude::*;
 
-// Helper macro for console logging
+const ZSTD_FRAME_MAGIC: [u8; 4] = [0x28, 0xB5, 0x2F, 0xFD];
+
+// Persisted final-proof wrapper produced by openvm-eth/reth-verify.
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+struct StarkProofWithPublicValue<Field> {
+    proof: Proof<SC>,
+    user_public_values: Option<UserPublicValuesProof<CHUNK, Field>>,
+}
+
 #[allow(unused_macros)]
 macro_rules! console_log {
     ($($t:tt)*) => (log_to_console(&format!($($t)*)))
 }
 
-// Set up panic hook for better error messages
 #[wasm_bindgen(start)]
 pub fn main() {
     console_error_panic_hook::set_once();
@@ -17,7 +31,8 @@ pub fn main() {
 /// Verify an OpenVM v2 STARK proof
 ///
 /// # Arguments
-/// * `proof_bytes` - The serialized proof data (zstd-compressed, custom codec format)
+/// * `proof_bytes` - Persisted STARK final proof (optionally zstd-compressed,
+///   bincode1-encoded `StarkProofWithPublicValue<F>`)
 /// * `vk_bytes` - The serialized verification key (bitcode format)
 ///
 /// # Returns
@@ -34,7 +49,9 @@ pub fn verify_stark(proof_bytes: &[u8], vk_bytes: &[u8]) -> Result<bool, JsValue
         JsValue::from_str(&format!("Failed to deserialize verification key: {}", e))
     })?;
 
-    match verify_vm_stark_proof(&vk, proof_bytes) {
+    let proof = decode_final_proof(proof_bytes)?;
+
+    match verify_vm_stark_proof_decoded(&vk, &proof) {
         Ok(()) => {
             console_log!("OpenVM v2 verification succeeded");
             Ok(true)
@@ -44,6 +61,28 @@ pub fn verify_stark(proof_bytes: &[u8], vk_bytes: &[u8]) -> Result<bool, JsValue
             Ok(false)
         }
     }
+}
+
+fn decode_final_proof(proof_bytes: &[u8]) -> Result<VmStarkProof, JsValue> {
+    let decoded = if proof_bytes.starts_with(&ZSTD_FRAME_MAGIC) {
+        zstd::decode_all(proof_bytes)
+            .map_err(|e| JsValue::from_str(&format!("Failed to zstd-decompress proof: {}", e)))?
+    } else {
+        proof_bytes.to_vec()
+    };
+
+    let proof: StarkProofWithPublicValue<F> = bincode1::deserialize(&decoded)
+        .map_err(|e| JsValue::from_str(&format!("Failed to deserialize STARK proof: {}", e)))?;
+
+    let user_pvs_proof = proof.user_public_values.ok_or_else(|| {
+        JsValue::from_str("Proof does not include user public values; not a final STARK proof")
+    })?;
+
+    Ok(VmStarkProof {
+        inner: proof.proof,
+        user_pvs_proof,
+        deferral_merkle_proofs: None,
+    })
 }
 
 #[wasm_bindgen]
