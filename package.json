@@ -1,6 +1,6 @@
 {
   "name": "@ethproofs/openvm2-wasm-stark-verifier",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "WASM wrapper for OpenVM v2 STARK verifier - verify OpenVM v2 proofs in browsers and Node.js",
   "type": "module",
   "main": "pkg/openvm2_wasm_stark_verifier.js",
