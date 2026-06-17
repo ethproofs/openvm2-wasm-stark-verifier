@@ -6,7 +6,7 @@ WebAssembly bindings for the OpenVM v2 STARK verifier.
 
 This module builds the `verify_vm_stark_proof_decoded` function from the OpenVM v2 `openvm-verify-stark-host` library into WebAssembly, enabling STARK proof verification to run directly in both web browsers and Node.js environments.
 
-This is the v2 counterpart of [openvm-wasm-stark-verifier](https://github.com/ethproofs/openvm-wasm-stark-verifier), updated to work with the OpenVM v2 proof format from [openvm-eth](https://github.com/axiom-crypto/openvm-eth/tree/develop-v2.0.0-rc.1).
+This is the v2 counterpart of [openvm-wasm-stark-verifier](https://github.com/ethproofs/openvm-wasm-stark-verifier), updated to work with the OpenVM v2 proof format from [openvm-eth](https://github.com/axiom-crypto/openvm-eth/tree/develop-v2.0.0-rc.2).
 
 ## Usage
 

@@ -1,6 +1,6 @@
 [package]
 name = "openvm2-wasm-stark-verifier"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 
 [workspace]
@@ -10,8 +10,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 # OpenVM v2 verifier crates - same sources as openvm-eth/bin/reth-verify
-openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.0.0-rc.1", default-features = false }
-openvm-circuit = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.0.0-rc.1", default-features = false }
+openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.0.0-rc.2", default-features = false }
+openvm-circuit = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.0.0-rc.2", default-features = false }
 openvm-stark-sdk = { git = "https://github.com/openvm-org/stark-backend.git", branch = "develop-v2", default-features = false }
 
 # Serialization (bitcode for VK, bincode1 for proof — matches reth-verify)
