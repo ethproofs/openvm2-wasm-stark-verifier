@@ -1,6 +1,6 @@
 [package]
 name = "openvm2-wasm-stark-verifier"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2021"
 
 [workspace]
@@ -9,10 +9,10 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-# OpenVM v2 verifier crates - same sources as openvm-eth/bin/reth-verify
-openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", branch = "main", default-features = false }
-openvm-circuit = { git = "https://github.com/openvm-org/openvm.git", branch = "main", default-features = false }
-openvm-stark-sdk = { git = "https://github.com/openvm-org/stark-backend.git", tag = "v2.0.0", default-features = false }
+# OpenVM v2 verifier crates - same sources as openvm-eth/bin/reth-verify (develop-v2.1.0)
+openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.1.0", default-features = false }
+openvm-circuit = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.1.0", default-features = false }
+openvm-stark-sdk = { git = "https://github.com/openvm-org/stark-backend.git", branch = "develop-v2.1.0", default-features = false }
 
 # Serialization (bitcode for VK; proof is decoded via the stark-backend codec — matches reth-verify)
 bitcode = { version = "0.6.5", default-features = false, features = ["serde"] }
@@ -34,10 +34,6 @@ version = "0.3"
 features = [
   "console",
 ]
-
-# Patches for WASM compatibility
-[patch.crates-io]
-libloading = { path = "patches/libloading" }
 
 # Optimize for size in release builds
 [profile.release]
