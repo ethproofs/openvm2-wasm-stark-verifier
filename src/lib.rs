@@ -22,7 +22,7 @@ pub fn main() {
 /// # Arguments
 /// * `proof_bytes` - Persisted STARK final proof (optionally zstd-compressed,
 ///   `VmStarkProof` encoded with the stark-backend codec)
-/// * `vk_bytes` - The serialized verification key (bitcode format)
+/// * `vk_bytes` - The serialized verification key (bincode 1.x or bitcode)
 ///
 /// # Returns
 /// * `Result<bool, JsValue>` - Ok(true) if proof is valid, Ok(false) if invalid, Err for errors
@@ -34,9 +34,7 @@ pub fn verify_stark(proof_bytes: &[u8], vk_bytes: &[u8]) -> Result<bool, JsValue
         vk_bytes.len()
     );
 
-    let vk: VmStarkVerifyingKey = bitcode::deserialize(vk_bytes).map_err(|e| {
-        JsValue::from_str(&format!("Failed to deserialize verification key: {}", e))
-    })?;
+    let vk = decode_vk(vk_bytes)?;
 
     let proof = decode_final_proof(proof_bytes)?;
 
@@ -50,6 +48,39 @@ pub fn verify_stark(proof_bytes: &[u8], vk_bytes: &[u8]) -> Result<bool, JsValue
             Ok(false)
         }
     }
+}
+
+/// Decode a cached VM verifying key, accepting either encoding it may carry.
+///
+/// Mirrors `load_vm_vk` in openvm-eth's `bin/reth-verify`. axiom-edge's
+/// `generate_edge_vm_vk` writes **bincode 1.x**, which is the format of every VK
+/// generated since that switch. openvm's own `vk::write_vk_to_file` writes
+/// **bitcode**, which is what older checked-in VKs are. Neither encoding is
+/// self-describing, so try both rather than force a flag day - a VK that predates
+/// the bincode switch still verifies.
+fn decode_vk(vk_bytes: &[u8]) -> Result<VmStarkVerifyingKey, JsValue> {
+    let bincode_err = match bincode1::deserialize::<VmStarkVerifyingKey>(vk_bytes) {
+        Ok(vk) => {
+            console_log!("Decoded verification key as bincode 1.x");
+            return Ok(vk);
+        }
+        Err(e) => e,
+    };
+
+    let bitcode_err = match bitcode::deserialize::<VmStarkVerifyingKey>(vk_bytes) {
+        Ok(vk) => {
+            console_log!("Decoded verification key as bitcode");
+            return Ok(vk);
+        }
+        Err(e) => e,
+    };
+
+    Err(JsValue::from_str(&format!(
+        "Failed to decode verification key as either encoding. \
+         bincode (axiom-edge generate_edge_vm_vk): {}; \
+         bitcode (openvm write_vk_to_file): {}",
+        bincode_err, bitcode_err
+    )))
 }
 
 fn decode_final_proof(proof_bytes: &[u8]) -> Result<VmStarkProof, JsValue> {

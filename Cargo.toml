@@ -1,20 +1,30 @@
 [package]
 name = "openvm2-wasm-stark-verifier"
-version = "0.1.6"
+version = "0.1.7"
 edition = "2021"
 
 [workspace]
+exclude = ["patches/openvm-platform", "patches/rvr-state"]
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-# OpenVM v2 verifier crates - same sources as openvm-eth/bin/reth-verify (develop-v2.1.0)
-openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.1.0", default-features = false }
-openvm-circuit = { git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.1.0", default-features = false }
-openvm-stark-sdk = { git = "https://github.com/openvm-org/stark-backend.git", branch = "develop-v2.1.0", default-features = false }
+# OpenVM v2 verifier crates - same sources as openvm-eth/bin/reth-verify on
+# develop-v2.1.0. Upstream moved off the develop-v2.1.0 branches in "update to
+# preview.2" (ed7f32a4): openvm is now a tag, stark-backend is now main.
+openvm-verify-stark-host = { git = "https://github.com/openvm-org/openvm.git", tag = "v2.x.0-preview.2", default-features = false }
+openvm-stark-sdk = { git = "https://github.com/openvm-org/stark-backend.git", branch = "main", default-features = false }
 
-# Serialization (bitcode for VK; proof is decoded via the stark-backend codec — matches reth-verify)
+# VK decoding. reth-verify accepts both encodings, so we do too:
+#   bincode 1.x - what axiom-edge's generate_edge_vm_vk writes, i.e. every vk
+#                 since the switch. Deliberately 1.3.3, NOT 2.x: the wire
+#                 formats are not interchangeable.
+#   bitcode     - what openvm's own write_vk_to_file produces, i.e. older
+#                 checked-in vks. Keep this version matching openvm's workspace
+#                 pin. reth-verify calls read_vk_from_file instead, but that
+#                 takes a path and there is no filesystem in WASM.
+bincode1 = { package = "bincode", version = "1.3.3" }
 bitcode = { version = "0.6.5", default-features = false, features = ["serde"] }
 zstd = { version = "0.13", default-features = false }
 
@@ -39,3 +49,11 @@ features = [
 [profile.release]
 opt-level = "s"
 lto = true
+
+# openvm-platform's `MEM_SIZE = 1 << MEM_BITS` overflows a 32-bit `usize` since
+# MEM_BITS went 29 -> 32 in the rv64 migration, so openvm-circuit no longer
+# const-evals for wasm32. Vendored one-line fix; drop this once upstream lands
+# a 32-bit-safe definition.
+[patch."https://github.com/openvm-org/openvm.git"]
+openvm-platform = { path = "patches/openvm-platform" }
+rvr-state = { path = "patches/rvr-state" }

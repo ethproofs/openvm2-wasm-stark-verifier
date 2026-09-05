@@ -1,0 +1,12 @@
+# Vendored copy of openvm/crates/rvr/rvr-state @ openvm-org/openvm
+# develop-v2.1.0 (56d5e4dbb545662f7ba3c31ac6c3e0ab1c6a481d), applied via
+# [patch] in the root Cargo.toml. See src/preflight_transcript.rs for the
+# only diff.
+[package]
+name = "rvr-state"
+description = "Machine state shared with the generated RVR runtime"
+version = "2.1.0"
+authors = ["OpenVM Authors"]
+edition = "2021"
+homepage = "https://openvm.dev"
+repository = "https://github.com/openvm-org/"

@@ -1,0 +1,45 @@
+# Vendored copy of openvm/crates/toolchain/platform @ openvm-org/openvm
+# develop-v2.1.0 (56d5e4dbb545662f7ba3c31ac6c3e0ab1c6a481d), applied via
+# [patch] in the root Cargo.toml. See src/memory.rs for the only diff.
+[package]
+name = "openvm-platform"
+description = "OpenVM Rust platform definitions."
+version = "2.1.0"
+authors = ["OpenVM Authors"]
+edition = "2021"
+rust-version = "1.91.1"
+homepage = "https://openvm.dev"
+repository = "https://github.com/openvm-org/"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+openvm-custom-insn = { version = "0.1.0", git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.1.0", default-features = false }
+openvm-riscv-guest = { version = "2.0.0", git = "https://github.com/openvm-org/openvm.git", branch = "develop-v2.1.0", default-features = false }
+
+# This crate should have as few dependencies as possible so it can be
+# used as many places as possible to share the platform definitions.
+[target.'cfg(all(target_arch = "riscv64", any(target_os = "none", target_os = "openvm")))'.dependencies]
+# Provides the single-threaded guest implementation required by no_std crates
+# that use the `critical-section` interface (for example, `once_cell`).
+critical-section = { version = "1.2.0", default-features = false }
+embedded-alloc = { version = "0.6.0", features = [
+  "allocator_api",
+], optional = true }
+libm = { version = "0.2", optional = true }
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--cfg", "docsrs"]
+features = ["rust-runtime", "panic-handler", "export-libm"]
+
+[features]
+default = []
+entrypoint = []
+export-libm = ["dep:libm"]
+heap-embedded-alloc = [
+  "dep:embedded-alloc",
+  "rust-runtime",
+]
+panic-handler = []
+# Build a rust runtime
+rust-runtime = ["export-libm"]
+std = []

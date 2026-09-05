@@ -1,7 +1,10 @@
 # Rust build artifacts
 debug/
 target/
-Cargo.lock
+
+# Cargo.lock is tracked on purpose. stark-backend's develop-v2.1.0 branch was
+# deleted upstream, so a resolve without the lockfile cannot find it. The locked
+# rev is still fetchable by SHA, so a build from Cargo.lock works.
 
 # WASM-specific build outputs
 verifier/pkg/
